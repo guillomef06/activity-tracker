@@ -1102,6 +1102,9 @@
         "unsaved": "Nicht gespeicherte Änderungen — vor dem Veröffentlichen speichern.",
         "overCapacity": "Zu viele Spieler ({{count}} / {{capacity}}): Entferne einige vor dem Speichern.",
         "searchPool": "Spieler suchen",
+        "addEmpty": "Leeren Platz hinzufügen",
+        "emptyLabel": "Platzname",
+        "emptyNameExists": "Ein Spieler mit diesem Namen existiert bereits — füge ihn stattdessen aus der Liste unten hinzu.",
         "noSearchMatch": "Kein Spieler entspricht deiner Suche."
       },
       "correction": {
@@ -1111,12 +1114,9 @@
         "available": "Noch nicht platzierte Spieler (angemeldet oder nicht)",
         "noneAvailable": "Alle Spieler sind bereits in der Auswahl.",
         "notRegistered": "Nicht angemeldet",
-        "addEmpty": "Leeren Platz hinzufügen",
-        "emptyLabel": "Platzname",
         "approved": "Genehmigt:",
         "noPenalty": "Keine Strafe",
-        "noPenaltyTooltip": "Diesem Spieler die Kosten des Platzes berechnen, für den er genehmigt wurde, nicht seines endgültigen Rangs.",
-        "emptyNameExists": "Ein Spieler mit diesem Namen existiert bereits — füge ihn stattdessen aus der Liste unten hinzu."
+        "noPenaltyTooltip": "Diesem Spieler die Kosten des Platzes berechnen, für den er genehmigt wurde, nicht seines endgültigen Rangs."
       }
     }
   },

@@ -279,6 +279,15 @@ describe('MightiestGovernorComponent', () => {
       expect(component.ffaTargetCap()).toBe(15);
     });
 
+    it('should base the FFA cap on every placed row, empty slots included', async () => {
+      // 12 players + 3 empty slots occupy ranks 1-15, so the first open rank is 16 (cap 15M),
+      // not 13 (20M) as counting only the named players would give.
+      const players = Array.from({ length: 12 }, (_, i) => player('u' + (i + 1), i + 1));
+      const empties = [13, 14, 15].map(rank => empty(rank));
+      await setup([...players, ...empties, ffa(16)]);
+      expect(component.ffaTargetCap()).toBe(15);
+    });
+
     it('should count FFA slots', async () => {
       await setup([player('u1', 1), ffa(2), ffa(3)]);
       expect(component.ffaCount()).toBe(2);

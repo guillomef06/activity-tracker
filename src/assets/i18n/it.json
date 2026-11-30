@@ -1102,6 +1102,9 @@
         "unsaved": "Modifiche non salvate — salva prima di pubblicare.",
         "overCapacity": "Troppi giocatori ({{count}} / {{capacity}}): rimuovine alcuni prima di salvare.",
         "searchPool": "Cerca giocatori",
+        "addEmpty": "Aggiungi slot vuoto",
+        "emptyLabel": "Nome dello slot",
+        "emptyNameExists": "Esiste già un giocatore con questo nome — aggiungilo piuttosto dalla lista qui sotto.",
         "noSearchMatch": "Nessun giocatore corrisponde alla tua ricerca."
       },
       "correction": {
@@ -1111,12 +1114,9 @@
         "available": "Giocatori non ancora inseriti (iscritti o no)",
         "noneAvailable": "Tutti i giocatori sono già nella selezione.",
         "notRegistered": "Non iscritto",
-        "addEmpty": "Aggiungi slot vuoto",
-        "emptyLabel": "Nome dello slot",
         "approved": "Approvato:",
         "noPenalty": "Nessuna penalità",
-        "noPenaltyTooltip": "Addebita a questo giocatore il costo dello slot per cui è stato approvato, non quello del suo rango finale.",
-        "emptyNameExists": "Esiste già un giocatore con questo nome — aggiungilo piuttosto dalla lista qui sotto."
+        "noPenaltyTooltip": "Addebita a questo giocatore il costo dello slot per cui è stato approvato, non quello del suo rango finale."
       }
     }
   },

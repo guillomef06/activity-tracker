@@ -327,5 +327,28 @@ describe('buildSelectionPayload', () => {
       const result = buildSelectionPayload('event-1', [`${EMPTY_SLOT_PREFIX}1`], 1, slotRows, 'manual');
       expect(result[0]).toMatchObject({ selection_type: 'empty', label: DEFAULT_EMPTY_LABEL, user_id: null });
     });
+
+    it('should keep ranks contiguous for a draft with consecutive empty slots, then continue with FFA filler', () => {
+      // Arrange — player, 3 empty slots, player: the published list must not shift ranks
+      const emptyIds = [1, 2, 3].map(n => `${EMPTY_SLOT_PREFIX}${n}`);
+      const ordered = ['a', ...emptyIds, 'b'];
+
+      // Act
+      const result = buildSelectionPayload('event-1', ordered, 7, slotRows, 'manual', {
+        emptyLabels: new Map([[emptyIds[0], '  Gap  ']]),
+      });
+
+      // Assert
+      expect(result.map(p => [p.rank, p.selection_type, p.user_id])).toEqual([
+        [1, 'selected', 'a'],
+        [2, 'empty', null],
+        [3, 'empty', null],
+        [4, 'empty', null],
+        [5, 'selected', 'b'],
+        [6, 'ffa', null],
+        [7, 'ffa', null],
+      ]);
+      expect(result.slice(1, 4).map(p => p.label)).toEqual(['Gap', DEFAULT_EMPTY_LABEL, DEFAULT_EMPTY_LABEL]);
+    });
   });
 });

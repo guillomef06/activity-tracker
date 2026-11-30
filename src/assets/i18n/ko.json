@@ -1102,6 +1102,9 @@
         "unsaved": "저장되지 않은 변경 사항이 있습니다 — 게시하기 전에 저장하세요.",
         "overCapacity": "플레이어가 너무 많습니다 ({{count}} / {{capacity}}): 저장하기 전에 일부를 제거하세요.",
         "searchPool": "플레이어 검색",
+        "addEmpty": "빈 슬롯 추가",
+        "emptyLabel": "슬롯 이름",
+        "emptyNameExists": "이 이름의 플레이어가 이미 있습니다 — 아래 목록에서 추가해 주세요.",
         "noSearchMatch": "검색과 일치하는 플레이어가 없습니다."
       },
       "correction": {
@@ -1111,12 +1114,9 @@
         "available": "아직 배치되지 않은 플레이어 (등록 여부 무관)",
         "noneAvailable": "모든 플레이어가 이미 선택에 포함되어 있습니다.",
         "notRegistered": "미등록",
-        "addEmpty": "빈 슬롯 추가",
-        "emptyLabel": "슬롯 이름",
         "approved": "승인됨:",
         "noPenalty": "페널티 없음",
-        "noPenaltyTooltip": "이 플레이어에게 최종 순위가 아닌, 승인받은 슬롯의 비용을 청구합니다.",
-        "emptyNameExists": "이 이름의 플레이어가 이미 있습니다 — 아래 목록에서 추가해 주세요."
+        "noPenaltyTooltip": "이 플레이어에게 최종 순위가 아닌, 승인받은 슬롯의 비용을 청구합니다."
       }
     }
   },
