@@ -1102,6 +1102,9 @@
         "unsaved": "Alterações por guardar — guarde antes de publicar.",
         "overCapacity": "Demasiados jogadores ({{count}} / {{capacity}}): remova alguns antes de guardar.",
         "searchPool": "Buscar jogadores",
+        "addEmpty": "Adicionar vaga vazia",
+        "emptyLabel": "Nome da vaga",
+        "emptyNameExists": "Já existe um jogador com este nome — adicione-o pela lista abaixo.",
         "noSearchMatch": "Nenhum jogador corresponde à sua busca."
       },
       "correction": {
@@ -1111,12 +1114,9 @@
         "available": "Jogadores ainda não colocados (inscritos ou não)",
         "noneAvailable": "Todos os jogadores já estão na seleção.",
         "notRegistered": "Não inscrito",
-        "addEmpty": "Adicionar vaga vazia",
-        "emptyLabel": "Nome da vaga",
         "approved": "Aprovado:",
         "noPenalty": "Sem penalidade",
-        "noPenaltyTooltip": "Cobrar deste jogador o custo da vaga para a qual foi aprovado, e não o rank final.",
-        "emptyNameExists": "Já existe um jogador com este nome — adicione-o pela lista abaixo."
+        "noPenaltyTooltip": "Cobrar deste jogador o custo da vaga para a qual foi aprovado, e não o rank final."
       }
     }
   },

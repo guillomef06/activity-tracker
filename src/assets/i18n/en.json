@@ -759,6 +759,9 @@
         "unsaved": "Unsaved changes — save before publishing.",
         "overCapacity": "Too many players ({{count}} / {{capacity}}): remove some before saving.",
         "searchPool": "Search players",
+        "addEmpty": "Add empty slot",
+        "emptyLabel": "Slot name",
+        "emptyNameExists": "A player with this name exists — add them from the list below instead.",
         "noSearchMatch": "No player matches your search."
       },
       "selectionSaved": "Selection saved.",
@@ -772,9 +775,6 @@
         "available": "Players not yet placed (registered or not)",
         "noneAvailable": "Every player is already in the selection.",
         "notRegistered": "Not registered",
-        "addEmpty": "Add empty slot",
-        "emptyLabel": "Slot name",
-        "emptyNameExists": "A player with this name exists — add them from the list below instead.",
         "approved": "Approved:",
         "noPenalty": "No penalty",
         "noPenaltyTooltip": "Bill this player the cost of the slot they were approved for, not their final rank."

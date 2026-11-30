@@ -1102,6 +1102,9 @@
         "unsaved": "Perubahan belum disimpan — simpan sebelum mempublikasikan.",
         "overCapacity": "Terlalu banyak pemain ({{count}} / {{capacity}}): hapus beberapa sebelum menyimpan.",
         "searchPool": "Cari pemain",
+        "addEmpty": "Tambah slot kosong",
+        "emptyLabel": "Nama slot",
+        "emptyNameExists": "Pemain dengan nama ini sudah ada — tambahkan dari daftar di bawah.",
         "noSearchMatch": "Tidak ada pemain yang cocok dengan pencarian Anda."
       },
       "correction": {
@@ -1111,12 +1114,9 @@
         "available": "Pemain yang belum ditempatkan (terdaftar atau tidak)",
         "noneAvailable": "Semua pemain sudah ada dalam seleksi.",
         "notRegistered": "Belum terdaftar",
-        "addEmpty": "Tambah slot kosong",
-        "emptyLabel": "Nama slot",
         "approved": "Disetujui:",
         "noPenalty": "Tanpa penalti",
-        "noPenaltyTooltip": "Tagih pemain ini sesuai biaya slot yang disetujui untuknya, bukan peringkat akhirnya.",
-        "emptyNameExists": "Pemain dengan nama ini sudah ada — tambahkan dari daftar di bawah."
+        "noPenaltyTooltip": "Tagih pemain ini sesuai biaya slot yang disetujui untuknya, bukan peringkat akhirnya."
       }
     }
   },

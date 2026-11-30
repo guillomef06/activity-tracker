@@ -99,4 +99,27 @@ export class MgEventAdminPage {
   draftPlayers(): Locator {
     return this.selection.locator('ol .draft-row .player-name');
   }
+
+  /** Every row of the ordered draft (players and empty slots), in order. */
+  draftRows(): Locator {
+    return this.selection.locator('ol .draft-row');
+  }
+
+  /** Editable name inputs of the empty slots of the draft, in order. */
+  emptySlotInputs(): Locator {
+    return this.selection.locator('ol .draft-row').getByLabel('Slot name');
+  }
+
+  /** Adds a registered (pool) player at the end of the ordered draft. */
+  async addFromPool(name: string): Promise<void> {
+    await this.selection.getByRole('button', { name: `Add ${name}`, exact: true }).click();
+  }
+
+  get addEmptyButton(): Locator {
+    return this.selection.getByRole('button', { name: 'Add empty slot' });
+  }
+
+  async addEmptySlot(): Promise<void> {
+    await this.addEmptyButton.click();
+  }
 }

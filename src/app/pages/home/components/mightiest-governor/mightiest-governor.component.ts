@@ -213,7 +213,7 @@ export class MightiestGovernorComponent implements OnInit {
    */
   readonly ffaTargetCap = computed<number | null>(() => {
     const rows = this.slotRows();
-    const firstOpen = resolveSlotForRank(this.selectedPlayers().length + 1, rows);
+    const firstOpen = resolveSlotForRank(this.placedRows().length + 1, rows);
     if (!firstOpen) return null;
     const belowIndex = rows.findIndex(r => r.slotOrder === firstOpen.slotOrder) + 1;
     const buffered = rows[belowIndex] ?? firstOpen; // no lower range → fall back to the open slot itself
