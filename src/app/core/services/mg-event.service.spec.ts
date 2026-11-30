@@ -405,6 +405,23 @@ describe('MgEventService', () => {
       expect(result).toHaveLength(0);
     });
 
+    it('should only load rows that have a user so empty placeholder slots are never billed', async () => {
+      // Arrange
+      const chain: Record<string, ReturnType<typeof vi.fn>> = {};
+      chain['select'] = vi.fn().mockReturnThis();
+      chain['eq'] = vi.fn().mockReturnThis();
+      chain['not'] = vi.fn().mockReturnThis();
+      chain['in'] = vi.fn().mockReturnThis();
+      chain['gte'] = vi.fn().mockResolvedValue({ data: [], error: null });
+      fromMock.mockReturnValue(chain);
+
+      // Act
+      await service.loadSpends('server-1', new Date(0));
+
+      // Assert
+      expect(chain['not']).toHaveBeenCalledWith('user_id', 'is', null);
+    });
+
     it('should restrict spends to non-cancelled events', async () => {
       // Arrange
       const chain: Record<string, ReturnType<typeof vi.fn>> = {};
@@ -583,6 +600,18 @@ describe('MgEventService', () => {
       expect(rowA.update).toHaveBeenCalledWith({ approved_rank: 1, approved_cost: 150 });
       expect(rowB.update).toHaveBeenCalledWith({ approved_rank: 2, approved_cost: 140 });
       expect(eventUpdate.update).toHaveBeenCalledWith(expect.objectContaining({ status: 'selection_published' }));
+    });
+
+    it('should only snapshot rows of type selected so empty placeholder slots are not stamped', async () => {
+      // Arrange
+      const loadChain = snapshotLoadChain([]);
+      fromMock.mockReturnValueOnce(loadChain).mockReturnValueOnce(eventUpdateChain());
+
+      // Act
+      await service.publishSelection('event-1');
+
+      // Assert
+      expect(loadChain.eq).toHaveBeenCalledWith('selection_type', 'selected');
     });
 
     it('should still flip status when there is nothing to snapshot', async () => {

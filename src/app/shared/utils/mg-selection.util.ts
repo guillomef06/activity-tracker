@@ -16,6 +16,9 @@ export const isEmptySlotId = (entry: string): boolean => entry.startsWith(EMPTY_
 /** Default label shown for a freshly-added empty slot (admin can edit it). */
 export const DEFAULT_EMPTY_LABEL = 'Empty';
 
+/** Mirrors the mg_selections.label CHECK (1..60 chars): a longer name would fail the save. */
+export const MAX_EMPTY_LABEL_LENGTH = 60;
+
 /** Sentinel id of the n-th (by rank) empty slot loaded from a saved selection. */
 export const savedEmptySlotId = (index: number): string => `${EMPTY_SLOT_PREFIX}saved-${index}`;
 
@@ -64,7 +67,7 @@ function buildEmptyPayload(entry: string, rank: number, ctx: PayloadContext): Mg
     selection_type: 'empty',
     selected_by: ctx.selectedBy,
     cost: slotCostForRank(rank, ctx.slotRows),
-    label: ctx.emptyLabels?.get(entry)?.trim() || DEFAULT_EMPTY_LABEL,
+    label: ctx.emptyLabels?.get(entry)?.trim().slice(0, MAX_EMPTY_LABEL_LENGTH).trim() || DEFAULT_EMPTY_LABEL,
     approved_rank: null,
     approved_cost: null,
   };

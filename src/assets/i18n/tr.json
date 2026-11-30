@@ -1102,6 +1102,9 @@
         "unsaved": "Kaydedilmemiş değişiklikler — yayınlamadan önce kaydedin.",
         "overCapacity": "Çok fazla oyuncu ({{count}} / {{capacity}}): kaydetmeden önce bazılarını çıkarın.",
         "searchPool": "Oyuncu ara",
+        "addEmpty": "Boş yer ekle",
+        "emptyLabel": "Yer adı",
+        "emptyNameExists": "Bu ada sahip bir oyuncu zaten var — onu aşağıdaki listeden ekleyin.",
         "noSearchMatch": "Aramanızla eşleşen oyuncu yok."
       },
       "correction": {
@@ -1111,12 +1114,9 @@
         "available": "Henüz yerleştirilmemiş oyuncular (kayıtlı veya değil)",
         "noneAvailable": "Tüm oyuncular zaten seçimde.",
         "notRegistered": "Kayıtlı değil",
-        "addEmpty": "Boş yer ekle",
-        "emptyLabel": "Yer adı",
         "approved": "Onaylanan:",
         "noPenalty": "Cezasız",
-        "noPenaltyTooltip": "Bu oyuncudan, son sıralaması yerine onaylandığı yerin maliyeti tahsil edilir.",
-        "emptyNameExists": "Bu ada sahip bir oyuncu zaten var — onu aşağıdaki listeden ekleyin."
+        "noPenaltyTooltip": "Bu oyuncudan, son sıralaması yerine onaylandığı yerin maliyeti tahsil edilir."
       }
     }
   },

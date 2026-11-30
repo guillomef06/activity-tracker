@@ -127,4 +127,60 @@ test.describe('MG registration, selection and publication', () => {
     await expect(player.ffaInfo).toContainText('8 FFA slot(s) available');
     await expect(player.registerButton).toHaveCount(0);
   });
+
+  test('should keep ranks contiguous and empty-slot labels from draft to published view when an admin adds renamed empty slots before publishing', async ({
+    page,
+  }) => {
+    // Given a closed registration with two registrants and an automatic, 10-slot server
+    const eventId = await seeder.seedFlowEvent({ registeredPlayers: ['Demo Player 1', 'Demo Player 2'] });
+    await seeder.closeRegistration(eventId);
+    const admin = new MgEventAdminPage(page);
+    await admin.open();
+    await expect(admin.addEmptyButton).toBeVisible();
+
+    // When the admin composes [player, 3 renamed empty slots, player] in draft
+    await admin.addFromPool('Demo Player 1');
+    for (let i = 0; i < 3; i++) await admin.addEmptySlot();
+    await admin.addFromPool('Demo Player 2');
+    await expect(admin.draftRows()).toHaveCount(5);
+    const labels = ['E2E Empty A', 'E2E Empty B', 'E2E Empty C'];
+    for (const [i, label] of labels.entries()) await admin.emptySlotInputs().nth(i).fill(label);
+
+    // Then ranks are contiguous 1..5 and the slot is counted in the draft header
+    await expect(admin.draftRows().locator('.rank')).toHaveText(['1', '2', '3', '4', '5']);
+    await expect(admin.selection).toContainText('(5/10)');
+
+    // When the admin saves and publishes
+    await admin.save.click();
+    await expect(page.getByText('Selection saved.')).toBeVisible();
+    await admin.publish.click();
+    await expect(page.getByText('Selection published successfully.')).toBeVisible();
+
+    // Then the stored selection has contiguous ranks, typed empty slots and their labels, no user
+    await expect(admin.statusChip).toHaveText('Selection published');
+    const saved = await seeder.loadSelection(eventId);
+    // (publication also materialises the 5 remaining FFA rows, ranks 6..10, right after the placed rows)
+    expect(saved.map(r => r.rank)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+    const placed = saved.slice(0, 5);
+    expect(placed.map(r => r.selection_type)).toEqual(['selected', 'empty', 'empty', 'empty', 'selected']);
+    expect(saved.slice(5).every(r => r.selection_type === 'ffa')).toBe(true);
+    expect(placed.map(r => r.label ?? r.display_name)).toEqual([
+      'Demo Player 1',
+      ...labels,
+      'Demo Player 2',
+    ]);
+    expect(placed.filter(r => r.selection_type === 'empty').map(r => r.display_name)).toEqual([null, null, null]);
+
+    // And the admin view is read-only: no add-empty button, no editable slot names
+    await expect(admin.selection).toContainText('The selection is published and locked');
+    await expect(admin.addEmptyButton).toHaveCount(0);
+    await expect(admin.emptySlotInputs()).toHaveCount(0);
+
+    // And players see the list in order with the empty slots labelled, plus 5 remaining FFA slots
+    const player = new MgPlayerPage(page);
+    await player.open();
+    await expect(player.selectionTitle).toBeVisible();
+    await expect(player.publishedPlayers()).toHaveText(['Demo Player 1', ...labels, 'Demo Player 2']);
+    await expect(player.ffaInfo).toContainText('5 FFA slot(s) available');
+  });
 });

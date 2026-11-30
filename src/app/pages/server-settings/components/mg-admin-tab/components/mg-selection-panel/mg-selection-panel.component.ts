@@ -26,6 +26,7 @@ import {
   EMPTY_SLOT_PREFIX,
   isEmptySlotId,
   DEFAULT_EMPTY_LABEL,
+  MAX_EMPTY_LABEL_LENGTH,
   savedEmptySlotId,
 } from '@shared/utils/mg-selection.util';
 import {
@@ -188,6 +189,8 @@ export class MgSelectionPanelComponent {
 
   protected readonly isEditable = computed(() => this.kind() !== 'locked');
   protected readonly isCorrection = computed(() => this.kind() === 'correction');
+
+  protected readonly maxEmptyLabelLength = MAX_EMPTY_LABEL_LENGTH;
   protected readonly showGenerate = computed(() => this.kind() === 'draft' && this.assignmentMode() === 'automatic');
 
   /** A corrected selection keeps its original size even if the server capacity changed since. */

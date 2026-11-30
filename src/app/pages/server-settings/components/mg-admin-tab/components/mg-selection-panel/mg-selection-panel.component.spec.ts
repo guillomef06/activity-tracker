@@ -102,6 +102,13 @@ const makeEmpty = (rank: number, label = 'Empty', cost = 0): MgSelectionWithUser
   user_profiles: null,
 });
 
+const draftWithOneGap = (): MgSelectionWithUser[] => [
+  makeSelected('a', 1, 150, 'manual'),
+  makeEmpty(2, 'Vacant', 140),
+  makeSelected('b', 3, 130, 'manual'),
+  makeFfa(4),
+];
+
 interface PanelInputs {
   kind: MgSelectionPanelKind;
   status: MgEventStatus;
@@ -126,6 +133,7 @@ const defaultInputs = (): PanelInputs => ({
 
 interface DraftRowShape {
   id: string;
+  rank: number;
   isEmpty: boolean;
   userId: string | null;
   cost: number;
@@ -629,6 +637,433 @@ describe('MgSelectionPanelComponent', () => {
       // Assert
       expect(mockSnackbarService.error).toHaveBeenCalled();
       expect(emitted).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('empty placeholder slots in a draft', () => {
+    const draftWithGaps = (): MgSelectionWithUser[] => [
+      makeSelected('a', 1, 150, 'manual'),
+      makeEmpty(2, 'Vacant', 140),
+      makeEmpty(3, 'Vacant', 130),
+      makeEmpty(4, 'Vacant', 120),
+      makeSelected('b', 5, 100, 'manual'),
+      makeFfa(6),
+    ];
+
+    const addEmptyButton = (): HTMLButtonElement | null =>
+      (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('.add-empty-btn');
+
+    it('should render the add-empty button when the draft is not full', () => {
+      // Arrange / Act
+      create({ kind: 'draft', capacity: 4 });
+
+      // Assert
+      expect(addEmptyButton()).not.toBeNull();
+    });
+
+    it('should hide the add-empty button when the draft is full', () => {
+      // Arrange / Act
+      create({ kind: 'draft', capacity: 2 });
+
+      // Assert
+      expect(addEmptyButton()).toBeNull();
+    });
+
+    it('should hide the add-empty button when the panel is locked', () => {
+      // Arrange / Act
+      create({ kind: 'locked', status: 'selection_published' });
+
+      // Assert
+      expect(addEmptyButton()).toBeNull();
+    });
+
+    it('should append an empty entry, switch to manual and mark the draft dirty', () => {
+      // Arrange
+      create({
+        kind: 'draft',
+        selection: [makeSelected('a', 1, 150, 'automatic'), makeFfa(2), makeFfa(3)],
+        capacity: 3,
+      });
+
+      // Act
+      panel.addEmpty();
+
+      // Assert
+      expect(panel.draftOrder()).toHaveLength(2);
+      expect(panel.draftRows().filter(r => r.isEmpty)).toHaveLength(1);
+      expect(panel.isDirty()).toBe(true);
+    });
+
+    it('should save [player, empty x3, player] with contiguous ranks and FFA filler after rank 5', async () => {
+      // Arrange
+      create({ kind: 'draft', selection: [makeSelected('a', 1, 150), makeFfa(2), makeFfa(3)], capacity: 6 });
+      panel.addEmpty();
+      panel.addEmpty();
+      panel.addEmpty();
+      panel.add('b');
+      const firstEmptyId = panel.draftOrder()[1];
+      panel.setEmptyLabel(firstEmptyId, '  Gap  ');
+
+      // Act
+      await panel.save();
+
+      // Assert
+      const saved = mockMgEventService.saveSelection.mock.calls[0][1] as MgSelectionPayload[];
+      expect(saved.map(p => [p.rank, p.selection_type, p.user_id])).toEqual([
+        [1, 'selected', 'a'],
+        [2, 'empty', null],
+        [3, 'empty', null],
+        [4, 'empty', null],
+        [5, 'selected', 'b'],
+        [6, 'ffa', null],
+      ]);
+      expect(saved.slice(1, 4).map(p => p.label)).toEqual(['Gap', 'Empty', 'Empty']);
+      const rowCosts = panel.draftRows().map(r => r.cost);
+      expect(saved.slice(0, 5).map(p => p.cost)).toEqual(rowCosts);
+    });
+
+    it('should round-trip a saved draft with empty rows without shifting ranks', () => {
+      // Arrange / Act
+      create({ kind: 'draft', selection: draftWithGaps(), capacity: 6 });
+
+      // Assert
+      expect(panel.draftRows().map(r => [r.isEmpty, r.displayName])).toEqual([
+        [false, 'Alice'],
+        [true, 'Vacant'],
+        [true, 'Vacant'],
+        [true, 'Vacant'],
+        [false, 'Bob'],
+      ]);
+      expect(panel.isDirty()).toBe(false);
+    });
+
+    it('should restore the saved empty rows and labels when resetting', () => {
+      // Arrange
+      create({ kind: 'draft', selection: draftWithGaps(), capacity: 6 });
+      panel.setEmptyLabel(panel.draftOrder()[1], 'Renamed');
+      panel.remove(panel.draftOrder()[2]);
+
+      // Act
+      panel.reset();
+
+      // Assert
+      expect(panel.draftRows().map(r => r.displayName)).toEqual(['Alice', 'Vacant', 'Vacant', 'Vacant', 'Bob']);
+      expect(panel.isDirty()).toBe(false);
+    });
+
+    it('should allow publishing a saved, unmodified draft containing empty rows', () => {
+      // Arrange / Act
+      create({ kind: 'draft', status: 'registration_closed', selection: draftWithGaps(), capacity: 6 });
+
+      // Assert
+      expect(panel.canPublish()).toBe(true);
+    });
+
+    it('should publish a saved draft containing empty rows and emit published', async () => {
+      // Arrange
+      create({ kind: 'draft', status: 'registration_closed', selection: draftWithGaps(), capacity: 6 });
+      const emitted = vi.fn();
+      fixture.componentInstance.published.subscribe(emitted);
+
+      // Act
+      await panel.publish();
+
+      // Assert
+      expect(mockMgEventService.publishSelection).toHaveBeenCalledWith('event-1');
+      expect(emitted).toHaveBeenCalledOnce();
+    });
+  });
+
+  describe('empty placeholder slots in a draft: edge cases', () => {
+    const emptyIds = (): string[] => panel.draftOrder().filter(id => id.startsWith('empty:'));
+    const savedPayloads = (): MgSelectionPayload[] =>
+      mockMgEventService.saveSelection.mock.calls[0][1] as MgSelectionPayload[];
+    const autoPayload = (userId: string, rank: number): MgSelectionPayload => ({
+      mg_event_id: 'event-1',
+      user_id: userId,
+      rank,
+      selection_type: 'selected',
+      selected_by: 'automatic',
+      cost: 150,
+    });
+
+    it('should add an empty row when the add-empty button is clicked', () => {
+      // Arrange
+      create({ kind: 'draft', capacity: 4 });
+      const button = (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('.add-empty-btn');
+
+      // Act
+      button?.click();
+      fixture.detectChanges();
+
+      // Assert
+      expect(panel.draftRows().filter(r => r.isEmpty)).toHaveLength(1);
+      expect((fixture.nativeElement as HTMLElement).querySelectorAll('.empty-label-input')).toHaveLength(1);
+    });
+
+    it('should ignore addEmpty when the draft is already at capacity', () => {
+      // Arrange
+      create({ kind: 'draft', selection: [makeSelected('a', 1, 150), makeSelected('b', 2, 140)], capacity: 2 });
+
+      // Act
+      panel.addEmpty();
+
+      // Assert
+      expect(panel.draftOrder()).toEqual(['a', 'b']);
+      expect(panel.isDirty()).toBe(false);
+    });
+
+    it('should count empty rows toward capacity so a player cannot be added once they fill it', () => {
+      // Arrange
+      create({ kind: 'draft', selection: [makeSelected('a', 1, 150), makeEmpty(2)], capacity: 2 });
+
+      // Act
+      panel.add('b');
+
+      // Assert
+      expect(panel.isFull()).toBe(true);
+      expect(panel.draftOrder()).not.toContain('b');
+    });
+
+    it('should give each added empty row its own id and an independent label', () => {
+      // Arrange
+      create({ kind: 'draft', selection: [makeFfa(1), makeFfa(2), makeFfa(3)], capacity: 3 });
+      panel.addEmpty();
+      panel.addEmpty();
+      const [first, second] = emptyIds();
+
+      // Act
+      panel.setEmptyLabel(first, 'Gap A');
+
+      // Assert
+      expect(first).not.toBe(second);
+      expect(panel.draftRows().map(r => r.displayName)).toEqual(['Gap A', 'Empty']);
+    });
+
+    it.each(['', '   '])('should save an empty row with the default label when its name is %j', async blank => {
+      // Arrange
+      create({ kind: 'draft', selection: [makeFfa(1), makeFfa(2)], capacity: 2 });
+      panel.addEmpty();
+      panel.setEmptyLabel(emptyIds()[0], blank);
+
+      // Act
+      await panel.save();
+
+      // Assert
+      expect(savedPayloads()[0]).toMatchObject({ selection_type: 'empty', label: 'Empty', user_id: null });
+    });
+
+    it('should flag and display a warning when an empty row is named after a registered player', () => {
+      // Arrange
+      create({ kind: 'draft', selection: [makeFfa(1), makeFfa(2)], capacity: 2 });
+      panel.addEmpty();
+
+      // Act
+      panel.setEmptyLabel(emptyIds()[0], ' alice ');
+      fixture.detectChanges();
+
+      // Assert
+      expect(panel.draftRows()[0].nameCollision).toBe(true);
+      expect((fixture.nativeElement as HTMLElement).querySelector('.name-collision-warning')).not.toBeNull();
+    });
+
+    it('should not flag two empty rows sharing the same non-player name', () => {
+      // Arrange
+      create({ kind: 'draft', selection: [makeFfa(1), makeFfa(2)], capacity: 2 });
+      panel.addEmpty();
+      panel.addEmpty();
+
+      // Act
+      emptyIds().forEach(id => panel.setEmptyLabel(id, 'Ghost'));
+
+      // Assert
+      expect(panel.draftRows().map(r => r.nameCollision)).toEqual([false, false]);
+    });
+
+    it('should shift the following ranks up when removing an empty row from a saved draft', () => {
+      // Arrange
+      create({ kind: 'draft', selection: draftWithOneGap(), capacity: 4 });
+
+      // Act
+      panel.remove(panel.draftOrder()[1]);
+
+      // Assert
+      expect(panel.draftRows().map(r => [r.rank, r.displayName])).toEqual([
+        [1, 'Alice'],
+        [2, 'Bob'],
+      ]);
+      expect(panel.isDirty()).toBe(true);
+    });
+
+    it('should return to a clean state when a freshly added empty row is removed again', () => {
+      // Arrange
+      create({ kind: 'draft', capacity: 6 });
+      panel.addEmpty();
+
+      // Act
+      panel.remove(emptyIds()[0]);
+
+      // Assert
+      expect(panel.draftOrder()).toEqual(['a', 'b']);
+      expect(panel.isDirty()).toBe(false);
+    });
+
+    it('should save the draft without the empty row once it is removed', async () => {
+      // Arrange
+      create({ kind: 'draft', selection: draftWithOneGap(), capacity: 4 });
+      panel.remove(panel.draftOrder()[1]);
+
+      // Act
+      await panel.save();
+
+      // Assert
+      expect(savedPayloads().map(p => [p.rank, p.selection_type])).toEqual([
+        [1, 'selected'],
+        [2, 'selected'],
+        [3, 'ffa'],
+        [4, 'ffa'],
+      ]);
+    });
+
+    it('should move an empty row with the arrows and mark the draft dirty', () => {
+      // Arrange
+      create({ kind: 'draft', selection: draftWithOneGap(), capacity: 4 });
+      const emptyId = panel.draftOrder()[1];
+
+      // Act
+      panel.move(emptyId, -1);
+
+      // Assert
+      expect(panel.draftRows().map(r => [r.rank, r.isEmpty, r.displayName])).toEqual([
+        [1, true, 'Vacant'],
+        [2, false, 'Alice'],
+        [3, false, 'Bob'],
+      ]);
+      expect(panel.isDirty()).toBe(true);
+    });
+
+    it('should save an empty row dragged above a player at its new rank', async () => {
+      // Arrange
+      create({ kind: 'draft', selection: draftWithOneGap(), capacity: 4 });
+
+      // Act
+      panel.drop({ previousIndex: 1, currentIndex: 0 } as CdkDragDrop<string[]>);
+      await panel.save();
+
+      // Assert
+      expect(savedPayloads().map(p => [p.rank, p.selection_type, p.user_id, p.selected_by])).toEqual([
+        [1, 'empty', null, 'manual'],
+        [2, 'selected', 'a', 'manual'],
+        [3, 'selected', 'b', 'manual'],
+        [4, 'ffa', null, 'manual'],
+      ]);
+    });
+
+    it('should mark every row manual when an empty row is added to an automatic draft', async () => {
+      // Arrange
+      create({ kind: 'draft', capacity: 4 });
+      panel.addEmpty();
+
+      // Act
+      await panel.save();
+
+      // Assert
+      expect(savedPayloads().every(p => p.selected_by === 'manual')).toBe(true);
+    });
+
+    it('should drop the manual empty rows when the draft is regenerated automatically', () => {
+      // Arrange
+      mockMgEventService.generateAutoSelectionPayload.mockReturnValueOnce([autoPayload('c', 1)]);
+      create({ kind: 'draft', selection: draftWithOneGap(), capacity: 4 });
+      panel.addEmpty();
+
+      // Act
+      panel.generate();
+
+      // Assert
+      expect(panel.draftOrder()).toEqual(['c']);
+      expect(panel.draftRows().some(r => r.isEmpty)).toBe(false);
+    });
+
+    it('should save the regenerated draft as automatic with no empty row left', async () => {
+      // Arrange
+      mockMgEventService.generateAutoSelectionPayload.mockReturnValueOnce([autoPayload('c', 1)]);
+      create({ kind: 'draft', selection: draftWithOneGap(), capacity: 4 });
+      panel.generate();
+
+      // Act
+      await panel.save();
+
+      // Assert
+      expect(savedPayloads().some(p => p.selection_type === 'empty')).toBe(false);
+      expect(savedPayloads().every(p => p.selected_by === 'automatic')).toBe(true);
+    });
+
+    it('should discard a freshly added empty row when resetting', () => {
+      // Arrange
+      create({ kind: 'draft', capacity: 6 });
+      panel.addEmpty();
+
+      // Act
+      panel.reset();
+
+      // Assert
+      expect(panel.draftOrder()).toEqual(['a', 'b']);
+      expect(panel.isDirty()).toBe(false);
+    });
+
+    it('should keep the empty rows and not emit when saving them fails', async () => {
+      // Arrange
+      mockMgEventService.saveSelection.mockResolvedValueOnce({ error: new Error('boom') });
+      vi.spyOn(console, 'error').mockImplementation(() => undefined);
+      create({ kind: 'draft', selection: [makeFfa(1), makeFfa(2)], capacity: 2 });
+      panel.addEmpty();
+      const saved = vi.fn();
+      fixture.componentInstance.selectionSaved.subscribe(saved);
+
+      // Act
+      await panel.save();
+
+      // Assert
+      expect(saved).not.toHaveBeenCalled();
+      expect(mockSnackbarService.error).toHaveBeenCalled();
+      expect(panel.draftRows().filter(r => r.isEmpty)).toHaveLength(1);
+      expect(panel.isDirty()).toBe(true);
+    });
+
+    it('should block publishing while an unsaved empty row is pending', () => {
+      // Arrange
+      create({ kind: 'draft', status: 'registration_closed', capacity: 6 });
+      panel.addEmpty();
+
+      // Assert
+      expect(panel.canPublish()).toBe(false);
+    });
+
+    it('should cap the empty-slot name input at 60 characters', () => {
+      // Arrange
+      create({ kind: 'draft', selection: [makeFfa(1), makeFfa(2)], capacity: 2 });
+      panel.addEmpty();
+      fixture.detectChanges();
+
+      // Act
+      const input = fixture.nativeElement.querySelector('.empty-label-input') as HTMLInputElement;
+
+      // Assert
+      expect(input.getAttribute('maxlength')).toBe('60');
+    });
+
+    it('should truncate an over-long empty-slot name to 60 characters when saving', async () => {
+      // Arrange
+      create({ kind: 'draft', selection: [makeFfa(1), makeFfa(2)], capacity: 2 });
+      panel.addEmpty();
+      panel.setEmptyLabel(emptyIds()[0], 'x'.repeat(80));
+
+      // Act
+      await panel.save();
+
+      // Assert
+      expect(savedPayloads()[0].label).toBe('x'.repeat(60));
     });
   });
 

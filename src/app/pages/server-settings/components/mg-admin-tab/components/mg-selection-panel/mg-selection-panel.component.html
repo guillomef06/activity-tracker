@@ -53,9 +53,10 @@
                 <input
                   type="text"
                   class="empty-label-input"
+                  [attr.maxlength]="maxEmptyLabelLength"
                   [class.name-collision]="row.nameCollision"
                   [value]="row.displayName"
-                  [attr.aria-label]="'mg.admin.correction.emptyLabel' | translate"
+                  [attr.aria-label]="'mg.admin.selection.emptyLabel' | translate"
                   (input)="onEmptyLabelInput(row.id, $event)"
                 />
               } @else {
@@ -106,7 +107,7 @@
               @if (row.nameCollision) {
                 <span class="name-collision-warning" role="alert">
                   <mat-icon>warning</mat-icon>
-                  {{ 'mg.admin.correction.emptyNameExists' | translate }}
+                  {{ 'mg.admin.selection.emptyNameExists' | translate }}
                 </span>
               }
               @if (dkpEnabled() && row.canForgive) {
@@ -124,10 +125,10 @@
         </ol>
       }
 
-      @if (isCorrection() && !isFull()) {
+      @if (isEditable() && !isFull()) {
         <button mat-stroked-button type="button" class="add-empty-btn" (click)="addEmpty()">
           <mat-icon>add</mat-icon>
-          {{ 'mg.admin.correction.addEmpty' | translate }}
+          {{ 'mg.admin.selection.addEmpty' | translate }}
         </button>
       }
 

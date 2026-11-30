@@ -1102,6 +1102,9 @@
         "unsaved": "Guhertinên netomarkirî — beriya weşandinê tomar bike.",
         "overCapacity": "Zêde lîstikvan ({{count}} / {{capacity}}): beriya tomarkirinê hinekan rake.",
         "searchPool": "گەڕان بەدوای یاریزانان",
+        "addEmpty": "شوێنی بەتاڵ زیاد بکە",
+        "emptyLabel": "ناوی شوێن",
+        "emptyNameExists": "یاریزانێک بەم ناوە هەیە — لەبری ئەوە لە لیستی خوارەوە زیادی بکە.",
         "noSearchMatch": "هیچ یاریزانێک لەگەڵ گەڕانەکەت ناگونجێت."
       },
       "correction": {
@@ -1111,12 +1114,9 @@
         "available": "Lîstikvanên ku hê nehatine danîn (tomarkirî an na)",
         "noneAvailable": "Hemû lîstikvan jixwe di hilbijartinê de ne.",
         "notRegistered": "Ne tomarkirî",
-        "addEmpty": "شوێنی بەتاڵ زیاد بکە",
-        "emptyLabel": "ناوی شوێن",
         "approved": "پەسەندکراو:",
         "noPenalty": "بێ سزا",
-        "noPenaltyTooltip": "تێچووی ئەو شوێنەی کە ئەم یاریزانە بۆی پەسەند کراوە لێی وەربگرە، نەک پلەی کۆتاییەکەی.",
-        "emptyNameExists": "یاریزانێک بەم ناوە هەیە — لەبری ئەوە لە لیستی خوارەوە زیادی بکە."
+        "noPenaltyTooltip": "تێچووی ئەو شوێنەی کە ئەم یاریزانە بۆی پەسەند کراوە لێی وەربگرە، نەک پلەی کۆتاییەکەی."
       }
     }
   },
